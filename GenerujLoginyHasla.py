@@ -12,58 +12,62 @@ from tkinter.messagebox import showinfo
 from unidecode import unidecode
 
 def GenerujZCsv():
-    # wczytaj plik csv
-    csvFilePath = openFilePath()
-
-    # Zapytaj o stanowisko
-    position = simpledialog.askstring("Podaj stanowisko dla wszystkich osób", "Stanowisko: ")
-    city = simpledialog.askstring("Podaj miejscowość dla wszystkich osób", "Miejscowość: ")
-
-    df = pd.read_csv(filepath_or_buffer=csvFilePath)
-    def Login(row):
-        name = str(row['imie'])
-        surname = str(row['nazwisko'])
-
-        name = name.lower()
-        name = unidecode(name)
-
-        surname = surname.lower()
-        surname = surname.replace(" ", "-")
-        surname = unidecode(surname)
-
-        return f"{name}.{surname}@mojcosinus.pl"
+    try:
+        # wczytaj plik csv
+        csvFilePath = openFilePath()
+        df = pd.read_csv(filepath_or_buffer=csvFilePath, converters={"PESEL": str})
     
-    def Haslo(row):
-        pesel = str(row['PESEL'])
-        print(pesel)
-
-        return f"Co${pesel[0]}{pesel[2]}{pesel[4]}{pesel[6]}{pesel[8]}{pesel[10]}"
+        # Zapytaj o stanowisko
+        position = simpledialog.askstring("Podaj stanowisko dla wszystkich osób", "Stanowisko: ")
+        city = simpledialog.askstring("Podaj miejscowość dla wszystkich osób", "Miejscowość: ")
     
-    def FullName(row):
-        return f"{row['imie']} {row['nazwisko']}"
-
-    def AlternativeEmail(row):
-        return f"{row['Login']}"
-
-    def Position(row):
-        return position
-
-    def City(row):
-        return city
-
-    df['Login'] = df.apply(Login, axis=1)
-    df['Hasło'] = df.apply(Haslo, axis=1)
-    df['Wyświetlana Nazwa'] = df.apply(FullName, axis=1)
-    df["Alternatywny email"] = df.apply(AlternativeEmail, axis=1)
-    df["Stanowisko"] = df.apply(Position, axis=1)
-    df["Miejscowość"] = df.apply(City, axis=1)
-
-    saveToPath = getFilePath()
-    df.to_csv(saveToPath, index=False)
+        def Login(row):
+            name = str(row['imie'])
+            surname = str(row['nazwisko'])
+    
+            name = name.lower()
+            name = unidecode(name)
+    
+            surname = surname.lower()
+            surname = surname.replace(" ", "-")
+            surname = unidecode(surname)
+    
+            return f"{name}.{surname}@mojcosinus.pl"
+        
+        def Haslo(row):
+            pesel = str(row['PESEL'])
+    
+            return f"Co${pesel[0]}{pesel[2]}{pesel[4]}{pesel[6]}{pesel[8]}{pesel[10]}"
+        
+        def FullName(row):
+            return f"{row['imie']} {row['nazwisko']}"
+    
+        def AlternativeEmail(row):
+            return f"{row['Login']}"
+    
+        def Position(row):
+            return position
+    
+        def City(row):
+            return city
+    
+        df['Login'] = df.apply(Login, axis=1)
+        df['Hasło'] = df.apply(Haslo, axis=1)
+        df['Wyświetlana Nazwa'] = df.apply(FullName, axis=1)
+        df["Alternatywny email"] = df.apply(AlternativeEmail, axis=1)
+        df["Stanowisko"] = df.apply(Position, axis=1)
+        df["Miejscowość"] = df.apply(City, axis=1)
+    
+        saveToPath = getFilePath()
+        df.to_csv(saveToPath, index=False)
+        
+        messagebox.showinfo("Succ", f"Wygenerowano loginy i hasła z podanego pliku csv: {csvFilePath} i zapisano do pliku: {saveToPath}.")
+    except:
+        messagebox.showerror("Err", "Coś poszło nie tak !")
 
 def openFilePath() -> str:
     # Opens File path
-    return filedialog.askopenfilename(title = "Save as", filetypes = [("csv files", ".csv")])
+    return filedialog.askopenfilename(title = "Open source file", filetypes = [("csv files", ".csv")])
 
 # Get file name to save to 
 def getFilePath() -> str:

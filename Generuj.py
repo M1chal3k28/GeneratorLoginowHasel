@@ -1,4 +1,5 @@
 from re import split
+from tkinter import messagebox
 import pandas as pd
 # Do losowych imion, nazwisk
 from faker import Faker
@@ -25,29 +26,38 @@ def GenerujLosowe():
         "PESEL": []
     }
 
-    # Zapytaj gdzie zapisac
-    file = getFilePath()
-    
-    for _ in range(_NUM_USERS):
-        # czy kobieta  czy mezczyzna
-        nextIsMale = randomGenerator.randrange(0, 1)
+    try:
+        # Zapytaj gdzie zapisac
+        file = getFilePath()
         
-        # Imie i nazwisko mężczyzny albo kobiety [imie, nazwisko]
-        nextImieNazwisko = (fake.name_male() if nextIsMale else fake.name_female()).split(" ")
-        nextImie = nextImieNazwisko[0]
-        # Pobierz nazwisko
-        nextSurname = nextImieNazwisko[1]
-        nextPesel = str(pesel.generate(gender=('m' if nextIsMale else 'f')))
-        nextPesel = '1' + nextPesel[1:]
-
-        fakeData["imie"].append(nextImie)
-        fakeData["nazwisko"].append(nextSurname)
-        fakeData["PESEL"].append(nextPesel)
-    df = pd.DataFrame(fakeData)
-
-    # zapytaj gdzie zapisac
-    df.to_csv(file,index=False)
-    showinfo("Sukses", f"Zapisano losowe dane do pliku {file}")
+        for _ in range(_NUM_USERS):
+            # czy kobieta  czy mezczyzna
+            nextIsMale = randomGenerator.randrange(0, 1)
+            
+            # Imie i nazwisko mężczyzny albo kobiety [imie, nazwisko]
+            nextImieNazwisko = (fake.name_male() if nextIsMale else fake.name_female()).split(" ")
+            # Pobierz imie
+            nextImie = nextImieNazwisko[0]
+            # Pobierz nazwisko
+            nextSurname = nextImieNazwisko[1]
+            # Stworz pesel
+            nextPesel = str(pesel.generate(gender=('m' if nextIsMale else 'f')))
+            # Zamien pierwsza cyfr
+            # nextPesel = '1' + nextPesel[1:]
+    
+            fakeData["imie"].append(nextImie)
+            fakeData["nazwisko"].append(nextSurname)
+            fakeData["PESEL"].append(nextPesel)
+    
+        df = pd.DataFrame(fakeData, dtype=str)
+    
+        # Upewnienie, ze pesel zaczynajacy sie od 0 poprawnie sie zapisze !
+        df["PESEL"] = df["PESEL"].astype(str)
+    
+        df.to_csv(file,index=False)
+        showinfo("Sukses", f"Zapisano losowe dane do pliku {file}")
+    except:
+        messagebox.showerror("Err", "Coś poszło nie tak !")
 
 root = None
 file_path = None
